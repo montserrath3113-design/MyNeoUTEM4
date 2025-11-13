@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyNeoUTEM - CyberDesk 2.0</title>
+    
+    <!-- Importación de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- CSS Integrado (Usando variables CSS para temas dinámicos) -->
+    <style>
+        /* ------------------------------- */
+        /* --- 1. Variables y Globales --- */
+        /* ------------------------------- */
+        :root {
+            /* Fuentes */
+            --font-title: 'Orbitron', sans-serif;
+            --font-text: 'Poppins', sans-serif;
+
+            /* Colores Base (Modo Oscuro por defecto) */
+            --color-bg-start: #0f0c29;
+            --color-bg-mid: #302b63;
+            --color-bg-end: #24243e;
+            --color-text: #e0e0e0;
+            --color-text-muted: #a0a0a0;
+            --color-panel-bg: rgba(20, 20, 40, 0.4);
+            --color-panel-border: rgba(255, 255, 255, 0.2);
+            --color-panel-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            --color-input-bg: rgba(0, 0, 0, 0.2);
+
+            /* Colores del Tema (se actualizan con JS) */
+            --color-neon-work: #00BFFF; /* CIAN para Enfoque */
+            --color-neon-break: #FF4500; /* NARANJA/ROJO para Descanso */
+            --color-neon: var(--color-neon-work); /* Color activo principal */
+            --color-neon-glow: rgba(0, 191, 255, 0.7);
+            --color-neon-dark: #008fbf;
+
+            /* Colores de Prioridad y Energía */
+            --color-p-high: #FF4500; /* Alto: Rojo */
+            --color-p-medium: #FFD700; /* Medio: Amarillo */
+            --color-p-low: #00BFFF; /* Bajo: Cian */
+            --color-p-neutral: #00E676; /* Neutro/Completado: Verde Neón */
+        }
+
+        /* Paletas de Temas (Work Mode) */
+        body[data-theme-color="utem-blue"] { --color-neon-work: #00509E; --color-neon-glow: rgba(0, 80, 158, 0.7); }
+        body[data-theme-color="violet"] { --color-neon-work: #8A2BE2; --color-neon-glow: rgba(138, 43, 226, 0.7); }
+        body[data-theme-color="fuchsia"] { --color-neon-work: #FF00FF; --color-neon-glow: rgba(255, 0, 255, 0.7); }
+        body[data-theme-color="cyan"] { --color-neon-work: #00BFFF; --color-neon-glow: rgba(0, 191, 255, 0.7); }
+
+        /* Colores Específicos para MODO DESCANSO (Break Mode) */
+        body.break-mode {
+            --color-neon: var(--color-neon-break);
+            --color-neon-glow: rgba(255, 69, 0, 0.8);
+        }
+
+        /* Modo Claro */
+        body[data-theme-mode="light"] {
+            --color-bg-start: #f0f4f8;
+            --color-bg-mid: #d9e2ec;
+            --color-bg-end: #ffffff;
+            --color-text: #1a202c;
+            --color-text-muted: #4a5568;
+            --color-panel-bg: rgba(255, 255, 255, 0.8);
+            --color-panel-border: rgba(0, 0, 0, 0.1);
+            --color-panel-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            --color-input-bg: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Estilos Globales */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-text);
+            color: var(--color-text);
+            background: linear-gradient(-45deg, var(--color-bg-start), var(--color-bg-mid), var(--color-bg-end));
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            transition: all 0.5s ease;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-title);
+            color: var(--color-neon);
+            text-shadow: 0 0 5px var(--color-neon-glow);
+            margin-bottom: 1rem;
+            transition: color 0.5s, text-shadow 0.5s;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ------------------------------ */
+        /* --- 2. Layout Principal ------ */
+        /* ------------------------------ */
+        #welcome-screen { /* (Mismo estilo que la versión anterior) */ }
+        #welcome-screen.hidden { opacity: 0; visibility: hidden; }
+        #welcome-content { animation: fadeIn 1.5s ease-in-out; }
+        #welcome-content h1 { font-size: 2.5rem; margin-bottom: 1rem; animation: neonFlicker 2s infinite alternate; }
+        #app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 0.5s forwards;
+            display: none;
+        }
+        
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding: 0 1rem; }
+        header h1 { font-size: 2rem; margin: 0; }
+        #main-dashboard {
+            display: grid;
+            grid-template-columns: 1.2fr 1.2fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        /* ------------------------------ */
+        /* --- 3. Paneles (Glass) ------- */
+        /* ------------------------------ */
+        .panel {
+            background: var(--color-panel-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--color-panel-border);
+            box-shadow: var(--color-panel-shadow);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            height: fit-content;
+        }
+
+        /* ------------------------------ */
+        /* --- 4. Componentes UI -------- */
+        /* ------------------------------ */
+        
+        .btn {
+            font-family: var(--font-text);
+            background: transparent;
+            border: 2px solid var(--color-neon);
+            color: var(--color-neon);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease, border-color 0.5s, color 0.5s; /* Transiciones para el modo break */
+            text-shadow: 0 0 5px var(--color-neon-glow);
+            box-shadow: 0 0 5px var(--color-neon), 0 0 10px var(--color-neon-glow) inset;
+        }
+
+        .btn:hover, .btn:focus {
+            background: var(--color-neon);
+            color: var(--color-bg-start);
+            box-shadow: 0 0 10px var(--color-neon-glow), 0 0 20px var(--color-neon-glow);
+            text-shadow: none;
+            outline: none;
+        }
+
+        .form-control {
+            /* ... (Mismo estilo que el anterior) ... */
+            width: 100%;
+            background: var(--color-input-bg);
+            border: 1px solid var(--color-panel-border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: var(--color-text);
+            font-family: var(--font-text);
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-neon);
+            box-shadow: 0 0 10px var(--color-neon-glow);
+        }
+
+        /* ------------------------------ */
+        /* --- 5. Panel Central (Timer) - */
+        /* ------------------------------ */
+        
+        /* Anillo de Progreso */
+        #progress-ring {
+            width: 250px; height: 250px; margin: 0 auto; border-radius: 50%; position: relative;
+            display: flex; justify-content: center; align-items: center; background: var(--color-input-bg);
+            transition: all 0.5s ease;
+        }
+        #progress-ring::before {
+            content: ''; position: absolute; width: 220px; height: 220px; background: var(--color-panel-bg);
+            border-radius: 50%; transition: background 0.5s ease;
+        }
+
+        /* Indicador de Modo Enfoque/Descanso */
+        #pomodoro-timer {
+            font-family: var(--font-title);
+            font-size: 4.5rem;
+            font-weight: 700;
+            color: var(--color-neon); /* Usa el color activo */
+            text-shadow: 0 0 10px var(--color-neon-glow);
+            transition: color 0.5s, text-shadow 0.5s;
+        }
+        #pomodoro-status {
+            font-style: italic;
+            color: var(--color-neon);
+            min-height: 1.5em;
+            margin-top: 0.5rem;
+            font-weight: 600;
+            transition: color 0.5s;
+        }
+        
+        /* Overlay para Modo Enfoque */
+        #focus-overlay {
+            /* Mismo estilo, pero hacemos el blur más intenso para el enfoque */
+            backdrop-filter: blur(15px);
+        }
+        
+        /* Brillo cuando está ACTIVO (trabajo o descanso) */
+        #focus-overlay.active + #app-container #progress-ring {
+            box-shadow: 0 0 20px var(--color-neon-glow), 0 0 40px var(--color-neon-glow);
+        }
+
+        /* ------------------------------ */
+        /* --- 6. Panel Izquierdo ------- */
+        /* ------------------------------ */
+        
+        /* Colores de Prioridad Mejorados */
+        .task-priority[data-priority="high"] { color: var(--color-p-high); }
+        .task-priority[data-priority="medium"] { color: var(--color-p-medium); }
+        .task-priority[data-priority="low"] { color: var(--color-p-low); }
+
+        .task-item {
+             /* ... (Mismo estilo que el anterior) ... */
+             border-left-width: 5px;
+             border-left-style: solid;
+        }
+        .task-item[data-priority="high"] { border-left-color: var(--color-p-high); }
+        .task-item[data-priority="medium"] { border-left-color: var(--color-p-medium); }
+        .task-item[data-priority="low"] { border-left-color: var(--color-p-low); }
+
+
+        /* Lógica para Metas: Barra de progreso + Input numérico */
+        .goal-progress-control {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        
+        .goal-progress-bar {
+            flex-grow: 1;
+        }
+
+        .goal-progress-input {
+            width: 70px;
+            padding: 0.5rem;
+            text-align: right;
+            border: 1px solid var(--color-panel-border);
+            background: var(--color-input-bg);
+            border-radius: 6px;
+            color: var(--color-text);
+        }
+
+        /* ------------------------------ */
+        /* --- 7. Responsividad --------- */
+        /* ------------------------------ */
+
+        @media (max-width: 1200px) {
+            /* ... (Mismo layout responsive que el anterior) ... */
+            #main-dashboard { grid-template-columns: 1fr 1fr; }
+            #left-panel { grid-column: 1 / 2; grid-row: 1 / 2; }
+            #center-panel { grid-column: 2 / 3; grid-row: 1 / 2; }
+            #right-panel { grid-column: 1 / 3; grid-row: 2 / 3; }
+        }
+
+        @media (max-width: 800px) {
+            /* ... (Mismo layout responsive que el anterior) ... */
+            #main-dashboard { grid-template-columns: 1fr; }
+        }
+
+    </style>
+</head>
+<body data-theme-mode="dark" data-theme-color="utem-blue">
+
+    <!-- Sección 1: Pantalla de Bienvenida -->
+    <div id="welcome-screen">
+        <div id="welcome-content">
+            <h1>👋 Bienvenido a MyNeoUTEM 2.0</h1>
+            <p>El CyberDesk de la UTEM: Control de tiempo, metas y energía garantizado.</p>
+        </div>
+    </div>
+
+    <!-- Sección 2: Overlay de Enfoque -->
+    <div id="focus-overlay"></div>
+
+    <!-- Sección 3: Contenedor Principal de la App -->
+    <div id="app-container">
+
+        <header>
+            <h1>MyNeoUTEM // CyberDesk 2.0</h1>
+        </header>
+
+        <!-- Dashboard Principal (3 Columnas) -->
+        <main id="main-dashboard">
+
+            <!-- Columna Izquierda: Tareas y Metas -->
+            <div id="left-panel">
+                <!-- Gestor de Tareas -->
+                <section id="tasks-panel" class="panel">
+                    <div class="panel-header">
+                        <h2>Gestor de Tareas</h2>
+                        <button id="add-task-btn" class="btn-icon" title="Nueva Tarea">+</button>
+                    </div>
+                    <ul id="task-list">
+                        <!-- Tareas generadas por JS -->
+                    </ul>
+                </section>
+
+                <!-- Metas Semanales -->
+                <section id="goals-panel" class="panel">
+                    <div class="panel-header">
+                        <h2>Metas Semanales</h2>
+                    </div>
+                    <ul id="goal-list">
+                        <!-- Metas generadas por JS -->
+                    </ul>
+                    <button id="add-goal-btn" class="btn" disabled>+ Añadir Meta (Máx. 3)</button>
+                </section>
+            </div>
+
+            <!-- Columna Central: Progreso, Energía, Pomodoro -->
+            <div id="center-panel">
+                <!-- Anillo de Progreso -->
+                <section id="profile-panel" class="panel">
+                    <div class="panel-header">
+                        <h2>Progreso General</h2>
+                    </div>
+                    <div id="progress-ring-container">
+                        <div id="progress-ring">
+                            <div id="progress-text">
+                                <span id="progress-percentage">0%</span>
+                                <span id="progress-label">Productividad</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Panel de Energía -->
+                <section id="energy-panel" class="panel">
+                    <div class="panel-header">
+                        <h2>Energía UTEM</h2>
+                    </div>
+                    <div id="energy-bar-container">
+                        <div id="energy-bar-fill"></div>
+                    </div>
+                    <div id="energy-status">Cargando energía...</div>
+                </section>
+
+                <!-- Modo Enfoque (Pomodoro) -->
+                <section id="focus-panel" class="panel">
+                    <div class="panel-header">
+                        <h2>Modo Enfoque</h2>
+                    </div>
+                    <div id="pomodoro-timer">25:00</div>
+                    <div id="pomodoro-status">¡Listo para enfocar!</div>
+                    <div id="pomodoro-controls">
+                        <button id="pomodoro-start-btn" class="btn">▶ Iniciar</button>
+                        <button id="pomodoro-pause-btn" class="btn" style="display: none;">❚❚ Pausar</button>
+                        <button id="pomodoro-reset-btn" class="btn">⟳ Reiniciar</button>
+                    </div>
+                    <div id="pomodoro-session-count">Sesiones de hoy: 0</div>
+                </section>
+            </div>
+
+            <!-- Columna Derecha: Ajustes y Asistente Neo -->
+            <div id="right-panel">
+                <!-- Personalización -->
+                <section id="settings-panel" class="panel">
+                    <div class="panel-header">
+                        <h2>Personalización</h2>
+                    </div>
+                    <!-- Selector de Tema -->
+                    <div class="form-group">
+                        <label>Color del Tema</label>
+                        <div class="color-switcher">
+                            <div class="color-swatch active" id="swatch-utem-blue" data-theme="utem-blue" title="Azul UTEM"></div>
+                            <div class="color-swatch" id="swatch-violet" data-theme="violet" title="Violeta"></div>
+                            <div class="color-swatch" id="swatch-fuchsia" data-theme="fuchsia" title="Fucsia"></div>
+                            <div class="color-swatch" id="swatch-cyan" data-theme="cyan" title="Celeste"></div>
+                        </div>
+                    </div>
+                    <!-- Modo Claro/Oscuro -->
+                    <div class="form-group">
+                        <div class="theme-switch-wrapper">
+                            <label>Modo Oscuro</label>
+                            <label class="theme-switch">
+                                <input type="checkbox" id="theme-mode-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Asistente Neo -->
+                <section id="neo-panel" class="panel">
+                    <div class="panel-header">
+                        <h3>Neo Asistente</h3>
+                    </div>
+                    <em id="neo-quote">Cargando...</em>
+                </section>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- 
+      Sección 4: Modales
+    -->
+
+    <!-- Modal para Tareas (Crear/Editar) -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content panel">
+            <button class="modal-close" id="close-task-modal" title="Cerrar">&times;</button>
+            <h3 id="task-modal-title">Nueva Tarea</h3>
+            <form id="task-form">
+                <input type="hidden" id="task-id">
+                <div class="form-group">
+                    <label for="task-title">Título</label>
+                    <input type="text" id="task-title" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="task-description">Descripción</label>
+                    <textarea id="task-description" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="task-date">Fecha Límite</label>
+                    <input type="date" id="task-date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="task-priority">Prioridad</label>
+                    <select id="task-priority" class="form-control">
+                        <option value="low">Baja</option>
+                        <option value="medium" selected>Media</option>
+                        <option value="high">Alta</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Guardar Tarea</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal para Metas (Crear/Editar) -->
+    <div id="goal-modal" class="modal">
+        <div class="modal-content panel">
+            <button class="modal-close" id="close-goal-modal" title="Cerrar">&times;</button>
+            <h3 id="goal-modal-title">Nueva Meta Semanal</h3>
+            <form id="goal-form">
+                <input type="hidden" id="goal-id">
+                <div class="form-group">
+                    <label for="goal-title">Título de la Meta</label>
+                    <input type="text" id="goal-title" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="goal-emoji">Emoji (Opcional)</label>
+                    <input type="text" id="goal-emoji" class="form-control" maxlength="2" placeholder="🚀">
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Guardar Meta</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Holográfico (Neo / Alertas) -->
+    <div id="neo-modal" class="modal">
+        <div id="neo-modal-content" class="modal-content panel">
+            <button class="modal-close" id="close-neo-modal" title="Cerrar">&times;</button>
+            <h3 id="neo-modal-title">🚀 Neo Asistente</h3>
+            <p id="neo-modal-message">Tu versión más brillante está cargando.</p>
+        </div>
+    </div>
+
+
+    <!-- JavaScript Integrado -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* ------------------------------- */
+            /* --- 1. Selectores DOM --------- */
+            /* ------------------------------- */
+            
+            // Pantallas
+            const welcomeScreen = document.getElementById('welcome-screen');
+            const appContainer = document.getElementById('app-container');
+            const focusOverlay = document.getElementById('focus-overlay');
+
+            // Ajustes
+            const themeModeToggle = document.getElementById('theme-mode-toggle');
+            const colorSwatches = document.querySelectorAll('.color-swatch');
+
+            // Neo Asistente
+            const neoQuote = document.getElementById('neo-quote');
+
+            // Progreso y Energía
+            const progressRing = document.getElementById('progress-ring');
+            const progressPercentage = document.getElementById('progress-percentage');
+            const energyBarFill = document.getElementById('energy-bar-fill');
+            const energyStatus = document.getElementById('energy-status');
+
+            // Tareas
+            const taskList = document.getElementById('task-list');
+            const addTaskBtn = document.getElementById('add-task-btn');
+
+            // Metas
+            const goalList = document.getElementById('goal-list');
+            const addGoalBtn = document.getElementById('add-goal-btn');
+
+            // Pomodoro
+            const pomodoroTimer = document.getElementById('pomodoro-timer');
+            const pomodoroStatus = document.getElementById('pomodoro-status');
+            const pomodoroStartBtn = document.getElementById('pomodoro-start-btn');
+            const pomodoroPauseBtn = document.getElementById('pomodoro-pause-btn');
+            const pomodoroResetBtn = document.getElementById('pomodoro-reset-btn');
+            const pomodoroSessionCount = document.getElementById('pomodoro-session-count');
+
+            // Modales (referencias para cerrar)
+            const taskModal = document.getElementById('task-modal');
+            const closeTaskModalBtn = document.getElementById('close-task-modal');
+            const taskForm = document.getElementById('task-form');
+            const taskIdInput = document.getElementById('task-id');
+            const taskTitleInput = document.getElementById('task-title');
+            const taskDescInput = document.getElementById('task-description');
+            const taskDateInput = document.getElementById('task-date');
+            const taskPriorityInput = document.getElementById('task-priority');
+
+            const goalModal = document.getElementById('goal-modal');
+            const closeGoalModalBtn = document.getElementById('close-goal-modal');
+            const goalForm = document.getElementById('goal-form');
+
+            const neoModal = document.getElementById('neo-modal');
+            const neoModalTitle = document.getElementById('neo-modal-title');
+            const neoModalMessage = document.getElementById('neo-modal-message');
+            const closeNeoModalBtn = document.getElementById('close-neo-modal');
+
+            // Audio Context (Solo se inicializa cuando se necesita)
+            let audioCtx;
+
+            // Frases Motivacionales
+            const motivationalQuotes = {
+                start: "🚀 ¡Concéntrate! Tu mejor versión está online.",
+                task: "✅ Tarea completada. ¡Sigue ese flujo!",
+                goal: "🎯 Meta alcanzada. El progreso es inevitable.",
+                pomodoro_work: "💡 Enfócate, Neo. Cada minuto cuenta.",
+                pomodoro_break: "☕ Descanso necesario. Recarga y vuelve fuerte.",
+                pomodoro_pause: "🕓 Pausa activa. El control es tuyo.",
+                pomodoro_end_work: "🎉 ¡Sesión de enfoque completada! Disfruta tu descanso.",
+                pomodoro_end_break: "⏰ ¡Descanso terminado! De vuelta al núcleo de trabajo.",
+                generic: [
+                    "🌟 Tu energía construye tu futuro.",
+                    "⚡️ ¡Sigue así! Estás brillando."
+                ]
+            };
+
+            // Constantes
+            const WORK_TIME = 25 * 60; // 25 min
+            const BREAK_TIME = 5 * 60; // 5 min
+            const POMODORO_GOAL = 8;
+            const MAX_GOALS = 3;
+            const MAX_ENERGY = 100;
+            // Puntos de energía
+            const ENERGY_TASK = 5;
+            const ENERGY_GOAL_PERCENT = 0.1; 
+            const ENERGY_POMODORO = 10;
+
+            /* ------------------------------- */
+            /* --- 2. Estado y LocalStorage -- */
+            /* ------------------------------- */
+            
+            let state = {
+                tasks: [],
+                goals: [],
+                energy: 0,
+                pomodoro: {
+                    sessionsToday: 0
+                },
+                settings: {
+                    mode: 'dark',
+                    theme: 'utem-blue'
+                },
+                lastResetDate: new Date().toDateString(),
+                lastGoalResetWeek: getWeekNumber(new Date())
+            };
+            
+            // Variables de estado del temporizador
+            let pomodoroInterval;
+            let timeLeft = WORK_TIME;
+            let currentMode = 'work'; // 'work' o 'break'
+            let isPaused = true;
+
+            // Cargar datos
+            function loadState() {
+                const savedState = JSON.parse(localStorage.getItem('myNeoUtemState20'));
+                if (savedState) {
+                    Object.assign(state, savedState);
+                    if (!Array.isArray(state.goals)) { state.goals = []; }
+                }
+                // Inicializar variables del pomodoro al cargar el estado
+                if (savedState && savedState.pomodoroState) {
+                    timeLeft = savedState.pomodoroState.timeLeft || WORK_TIME;
+                    currentMode = savedState.pomodoroState.currentMode || 'work';
+                    // isPaused siempre debe ser true al cargar para evitar auto-inicio
+                    isPaused = true; 
+                }
+                checkDailyResets();
+                checkWeeklyResets();
+            }
+
+            // Guardar datos
+            function saveState() {
+                // Guardar también el estado actual del pomodoro
+                const stateToSave = {
+                    ...state,
+                    pomodoroState: {
+                        timeLeft,
+                        currentMode,
+                    }
+                };
+                localStorage.setItem('myNeoUtemState20', JSON.stringify(stateToSave));
+            }
+
+            // Funciones de utilidad para fechas
+            function getWeekNumber(d) {
+                d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+                d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
+                var yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+                var weekNo = Math.ceil((((d - yearStart) / 86400000) + 1)/7);
+                return d.getUTCFullYear() + '-' + weekNo;
+            }
+
+            function checkDailyResets() {
+                const today = new Date().toDateString();
+                if (state.lastResetDate !== today) {
+                    state.pomodoro.sessionsToday = 0;
+                    state.energy = 0;
+                    state.lastResetDate = today;
+                    saveState();
+                }
+            }
+
+            function checkWeeklyResets() {
+                const thisWeek = getWeekNumber(new Date());
+                const isMonday = new Date().getDay() === 1; 
+                
+                if (state.lastGoalResetWeek !== thisWeek) {
+                    if (isMonday) {
+                        state.goals = []; 
+                        showNeoModal("✨ ¡Comienzo de semana! Tus metas han sido reiniciadas. ¡A planificar!", "Neo: Nuevo Ciclo");
+                    }
+                    state.lastGoalResetWeek = thisWeek;
+                    saveState();
+                }
+            }
+
+
+            /* ------------------------------- */
+            /* --- 3. Renderizado y UI ------- */
+            /* ------------------------------- */
+
+            // Aplicar Ajustes
+            function applySettings() {
+                document.body.dataset.themeMode = state.settings.mode;
+                themeModeToggle.checked = state.settings.mode === 'dark';
+                
+                document.body.dataset.themeColor = state.settings.theme;
+                colorSwatches.forEach(swatch => {
+                    swatch.classList.toggle('active', swatch.dataset.theme === state.settings.theme);
+                });
+            }
+
+            // Renderizar Tareas
+            function renderTasks() {
+                taskList.innerHTML = '';
+                if (state.tasks.length === 0) {
+                    taskList.innerHTML = '<li style="text-align: center; color: var(--color-text-muted); padding: 1rem;">No hay tareas. ¡Añade una!</li>';
+                }
+
+                const sortedTasks = [...state.tasks].sort((a, b) => a.completed - b.completed || b.priority.localeCompare(a.priority));
+
+                sortedTasks.forEach(task => {
+                    const li = document.createElement('li');
+                    li.className = `task-item ${task.completed ? 'completed' : ''}`;
+                    li.dataset.id = task.id;
+                    li.dataset.priority = task.priority;
+                    
+                    const priorityTexts = { low: 'Baja', medium: 'Media', high: 'Alta' };
+                    // Usar variables CSS para color de borde
+                    const borderColorVar = `var(--color-p-${task.priority})`;
+                    if (task.completed) {
+                        li.style.borderLeftColor = 'var(--color-p-neutral)';
+                    } else {
+                        li.style.borderLeftColor = borderColorVar;
+                    }
+
+
+                    li.innerHTML = `
+                        <button class="task-complete-btn" title="Marcar como completada">${task.completed ? '✓' : ''}</button>
+                        <div class="task-content">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-details">
+                                ${task.date ? `<span>📅 ${task.date}</span>` : ''}
+                                <span class="task-priority" data-priority="${task.priority}">
+                                    ${priorityTexts[task.priority]}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="btn-icon task-edit-btn" title="Editar">✏️</button>
+                            <button class="btn-icon task-delete-btn" title="Eliminar">🗑️</button>
+                        </div>
+                    `;
+                    taskList.appendChild(li);
+                });
+            }
+
+            // Renderizar Metas (Con Input Numérico Mejorado)
+            function renderGoals() {
+                goalList.innerHTML = '';
+                if (state.goals.length === 0) {
+                    goalList.innerHTML = '<li style="text-align: center; color: var(--color-text-muted); padding: 1rem;">No hay metas. ¡Añade una!</li>';
+                }
+                
+                state.goals.forEach(goal => {
+                    const li = document.createElement('li');
+                    li.className = 'goal-item';
+                    li.dataset.id = goal.id;
+
+                    const progressStyle = `--progress: ${goal.progress}%;`;
+
+                    li.innerHTML = `
+                        <div class="goal-header">
+                            <span class="goal-title">${goal.title}</span>
+                            <div class="goal-actions">
+                                <span class="goal-emoji">${goal.emoji}</span>
+                                <button class="btn-icon goal-delete-btn" title="Eliminar Meta" data-id="${goal.id}">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="goal-progress-control">
+                            <input type="range" class="goal-progress-bar" min="0" max="100" value="${goal.progress}" data-id="${goal.id}" style="${progressStyle}">
+                            <input type="number" class="goal-progress-input" min="0" max="100" value="${goal.progress}" data-id="${goal.id}" onchange="this.value = Math.max(0, Math.min(100, this.value));">
+                            <span>%</span>
+                        </div>
+                    `;
+                    goalList.appendChild(li);
+                });
+                
+                addGoalBtn.disabled = state.goals.length >= MAX_GOALS;
+                addGoalBtn.textContent = state.goals.length >= MAX_GOALS ? "Máx. 3 Metas" : "+ Añadir Meta";
+            }
+
+            // Renderizar Energía
+            function renderEnergy() {
+                const energyPercent = Math.min(100, (state.energy / MAX_ENERGY) * 100);
+                energyBarFill.style.width = `${energyPercent}%`;
+
+                // Transición del color del gradiente
+                const backgroundPosition = 100 - energyPercent;
+                energyBarFill.style.backgroundPosition = `${backgroundPosition}% 0`;
+
+                if (energyPercent < 30) {
+                    energyStatus.textContent = "💤 Energía baja — recarga con un descanso.";
+                } else if (energyPercent < 70) {
+                    energyStatus.textContent = "🔋 Energía media — ¡mantén el ritmo!";
+                } else {
+                    energyStatus.textContent = "⚡ Energía alta — ¡Estás imparable!";
+                }
+            }
+
+            // Renderizar datos del Pomodoro
+            function renderPomodoro() {
+                pomodoroSessionCount.textContent = `Sesiones de hoy: ${state.pomodoro.sessionsToday}`;
+                updateTimerDisplay();
+                updatePomodoroStatusUI();
+                updatePomodoroControls(); // Asegurar que los botones se actualicen
+            }
+            
+            // Función auxiliar para actualizar el Pomodoro Status y el modo global
+            function updatePomodoroStatusUI() {
+                if (currentMode === 'work') {
+                    document.body.classList.remove('break-mode');
+                    pomodoroStatus.textContent = isPaused ? motivationalQuotes.start : motivationalQuotes.pomodoro_work;
+                } else {
+                    document.body.classList.add('break-mode');
+                    pomodoroStatus.textContent = isPaused ? "En descanso (Pausado)" : motivationalQuotes.pomodoro_break;
+                }
+                // Forzar la re-evaluación del color principal para el brillo
+                updateProgress();
+            }
+
+
+            // Renderizar Panel Neo
+            function renderNeoPanel(quoteKey = 'generic') {
+                let quote;
+                if (quoteKey === 'generic') {
+                    quote = motivationalQuotes.generic[Math.floor(Math.random() * motivationalQuotes.generic.length)];
+                } else if (motivationalQuotes[quoteKey] && motivationalQuotes[quoteKey].length) {
+                    quote = motivationalQuotes[quoteKey][Math.floor(Math.random() * motivationalQuotes[quoteKey].length)];
+                } else {
+                    quote = motivationalQuotes[quoteKey] || motivationalQuotes.generic[0];
+                }
+                neoQuote.textContent = quote;
+            }
+
+            // Actualizar Anillo de Progreso
+            function updateProgress() {
+                const totalTasks = state.tasks.length;
+                const completedTasks = state.tasks.filter(t => t.completed).length;
+                const taskProgress = totalTasks > 0 ? (completedTasks / totalTasks) : 0;
+
+                const totalGoals = state.goals.length;
+                let goalsProgressSum = 0;
+                state.goals.forEach(g => { goalsProgressSum += g.progress; });
+                const goalProgress = totalGoals > 0 ? (goalsProgressSum / (totalGoals * 100)) : 0; 
+
+                const pomodoroProgress = Math.min(1, (state.pomodoro.sessionsToday / POMODORO_GOAL));
+                
+                let totalProgressPercent = 0;
+                if (totalTasks > 0 || totalGoals > 0 || state.pomodoro.sessionsToday > 0) {
+                     totalProgressPercent = Math.round(
+                        (taskProgress * 50) +
+                        (goalProgress * 30) +
+                        (pomodoroProgress * 20)
+                    );
+                }
+
+                progressPercentage.textContent = `${totalProgressPercent}%`;
+
+                // Usar el color del modo actual (var(--color-neon)) o un color neutro
+                const progressColor = currentMode === 'work' && !isPaused ? 'var(--color-neon-work)' : 
+                                      currentMode === 'break' && !isPaused ? 'var(--color-neon-break)' : 
+                                      'var(--color-text-muted)';
+                
+                const degrees = (totalProgressPercent / 100) * 360;
+                progressRing.style.background = `conic-gradient(
+                    ${progressColor} 0deg,
+                    ${progressColor} ${degrees}deg,
+                    var(--color-input-bg) ${degrees}deg,
+                    var(--color-input-bg) 360deg
+                )`;
+
+                progressRing.classList.toggle('completed-100', totalProgressPercent === 100);
+            }
+
+            // Mostrar Modal de Neo (Alertas)
+            function showNeoModal(message, title = "🚀 Neo Asistente", type = 'motivation') {
+                neoModalTitle.textContent = title;
+                neoModalMessage.textContent = message;
+                
+                const modalContent = neoModal.querySelector('.modal-content');
+                if (type === 'alert') {
+                    // Alerta de peligro (rojo/amarillo)
+                    modalContent.style.borderColor = 'var(--color-p-high)';
+                    modalContent.style.boxShadow = `0 0 20px var(--color-p-high), 0 0 30px var(--color-p-high) inset`;
+                } else {
+                    // Motivación (color del tema)
+                    modalContent.style.borderColor = 'var(--color-neon)';
+                    modalContent.style.boxShadow = `0 0 15px var(--color-neon-glow), 0 0 20px var(--color-neon-glow) inset`;
+                }
+
+                neoModal.classList.add('active');
+            }
+            
+            // Cerrar Modales
+            function closeModal(modal) {
+                modal.classList.remove('active');
+            }
+            closeTaskModalBtn.addEventListener('click', () => closeModal(taskModal));
+            closeGoalModalBtn.addEventListener('click', () => closeModal(goalModal));
+            closeNeoModalBtn.addEventListener('click', () => closeModal(neoModal));
+            
+            [taskModal, goalModal, neoModal].forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal(modal);
+                });
+            });
+
+
+            /* ------------------------------- */
+            /* --- 4. Lógica de Eventos ------ */
+            /* ------------------------------- */
+
+            // Inicio de la App
+            function init() {
+                setTimeout(() => {
+                    welcomeScreen.classList.add('hidden');
+                    appContainer.style.display = 'block';
+                }, 1500);
+
+                loadState();
+                
+                applySettings();
+                renderTasks();
+                renderGoals();
+                renderPomodoro();
+                renderEnergy();
+                updateProgress();
+                renderNeoPanel('start');
+                
+                checkDeadlines();
+
+                // Intentar reanudar el pomodoro si estaba en curso (pero dejarlo pausado al inicio)
+                if (timeLeft < (currentMode === 'work' ? WORK_TIME : BREAK_TIME)) {
+                    updatePomodoroControls();
+                } else {
+                    // Si el tiempo es completo, forzar al estado inicial de inicio.
+                    resetTimer();
+                }
+            }
+            
+            // Ajustes
+            themeModeToggle.addEventListener('change', (e) => {
+                state.settings.mode = e.target.checked ? 'dark' : 'light';
+                applySettings();
+                saveState();
+            });
+
+            colorSwatches.forEach(swatch => {
+                swatch.addEventListener('click', (e) => {
+                    state.settings.theme = e.target.dataset.theme;
+                    applySettings();
+                    saveState();
+                });
+            });
+
+            // Tareas (misma lógica)
+            addTaskBtn.addEventListener('click', () => {
+                // ... (abrir modal) ...
+                document.getElementById('task-modal-title').textContent = 'Nueva Tarea';
+                taskForm.reset();
+                taskIdInput.value = '';
+                taskModal.classList.add('active');
+            });
+
+            taskForm.addEventListener('submit', (e) => {
+                // ... (guardar tarea) ...
+                e.preventDefault();
+                const id = taskIdInput.value;
+                const taskData = {
+                    title: taskTitleInput.value.trim(),
+                    description: taskDescInput.value.trim(),
+                    date: taskDateInput.value,
+                    priority: taskPriorityInput.value,
+                    completed: false
+                };
+
+                if (!taskData.title) return;
+
+                if (id) {
+                    const taskIndex = state.tasks.findIndex(t => t.id === id);
+                    if (taskIndex > -1) {
+                        taskData.completed = state.tasks[taskIndex].completed;
+                        state.tasks[taskIndex] = { ...taskData, id: id };
+                    }
+                } else {
+                    taskData.id = Date.now().toString();
+                    state.tasks.push(taskData);
+                }
+
+                saveState();
+                renderTasks();
+                updateProgress();
+                closeModal(taskModal);
+            });
+
+            taskList.addEventListener('click', (e) => {
+                const taskItem = e.target.closest('.task-item');
+                if (!taskItem) return;
+                const id = taskItem.dataset.id;
+                
+                if (e.target.classList.contains('task-complete-btn')) {
+                    const task = state.tasks.find(t => t.id === id);
+                    if (task) {
+                        task.completed = !task.completed;
+                        if (task.completed) {
+                            state.energy = Math.min(MAX_ENERGY, state.energy + ENERGY_TASK);
+                            playCompletionSound();
+                            showNeoModal(motivationalQuotes.task, "Neo: ¡Éxito!");
+                            renderNeoPanel('task');
+                        } else {
+                             state.energy = Math.max(0, state.energy - ENERGY_TASK);
+                        }
+                        saveState();
+                        renderTasks();
+                        renderEnergy();
+                        updateProgress();
+                    }
+                    return;
+                }
+                
+                if (e.target.classList.contains('task-edit-btn')) {
+                    const task = state.tasks.find(t => t.id === id);
+                    if (task) {
+                        document.getElementById('task-modal-title').textContent = 'Editar Tarea';
+                        taskIdInput.value = task.id;
+                        taskTitleInput.value = task.title;
+                        taskDescInput.value = task.description;
+                        taskDateInput.value = task.date;
+                        taskPriorityInput.value = task.priority;
+                        taskModal.classList.add('active');
+                    }
+                    return;
+                }
+                
+                if (e.target.classList.contains('task-delete-btn')) {
+                    state.tasks = state.tasks.filter(t => t.id !== id);
+                    saveState();
+                    renderTasks();
+                    updateProgress();
+                    return;
+                }
+            });
+
+            // Metas
+            addGoalBtn.addEventListener('click', () => {
+                if (state.goals.length < MAX_GOALS) {
+                    goalForm.reset();
+                    document.getElementById('goal-id').value = '';
+                    goalModal.classList.add('active');
+                }
+            });
+
+            goalForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('goal-title').value.trim();
+                const emoji = document.getElementById('goal-emoji').value.slice(0, 2) || '🎯';
+                if (!title) return;
+
+                const newGoal = {
+                    id: Date.now().toString(),
+                    title: title,
+                    emoji: emoji,
+                    progress: 0
+                };
+                
+                state.goals.push(newGoal);
+                saveState();
+                renderGoals();
+                updateProgress();
+                closeModal(goalModal);
+            });
+
+            // Lógica de Metas (Borrar y Progreso)
+            goalList.addEventListener('click', (e) => {
+                if (e.target.classList.contains('goal-delete-btn')) {
+                    const id = e.target.dataset.id;
+                    const goalIndex = state.goals.findIndex(g => g.id === id);
+                    
+                    if (goalIndex > -1) {
+                        const goal = state.goals[goalIndex];
+                        // Quitar la energía ganada
+                        const energyToRemove = goal.progress * ENERGY_GOAL_PERCENT;
+                        state.energy = Math.max(0, state.energy - energyToRemove);
+                        
+                        state.goals.splice(goalIndex, 1);
+                        
+                        saveState();
+                        renderGoals();
+                        renderEnergy();
+                        updateProgress();
+                    }
+                }
+            });
+
+            // Manejar cambio en la barra de rango o el input numérico
+            goalList.addEventListener('input', (e) => {
+                if (e.target.classList.contains('goal-progress-bar') || e.target.classList.contains('goal-progress-input')) {
+                    const id = e.target.dataset.id;
+                    const isRange = e.target.classList.contains('goal-progress-bar');
+                    let newProgress = parseInt(e.target.value, 10);
+                    
+                    // Asegurar que el valor esté entre 0 y 100
+                    newProgress = Math.max(0, Math.min(100, newProgress));
+
+                    const goal = state.goals.find(g => g.id === id);
+                    if (goal) {
+                        const diff = newProgress - goal.progress;
+                        
+                        // Actualizar el otro input para sincronización inmediata
+                        const otherInput = isRange 
+                            ? goalList.querySelector(`.goal-progress-input[data-id="${id}"]`)
+                            : goalList.querySelector(`.goal-progress-bar[data-id="${id}"]`);
+                        
+                        if (otherInput) otherInput.value = newProgress;
+                        
+                        // Actualizar el estilo de la barra de progreso (para que el relleno se vea)
+                        const progressBar = goalList.querySelector(`.goal-progress-bar[data-id="${id}"]`);
+                        if (progressBar) progressBar.style.setProperty('--progress', `${newProgress}%`);
+
+                        goal.progress = newProgress;
+                        
+                        // Actualizar Energía
+                        state.energy = Math.min(MAX_ENERGY, Math.max(0, state.energy + (diff * ENERGY_GOAL_PERCENT)));
+
+                        if(newProgress === 100 && diff > 0) {
+                            renderNeoPanel('goal');
+                            showNeoModal(`¡Meta "${goal.title}" completada!`, "Neo: ¡Meta Lograda!");
+                        }
+                        
+                        saveState();
+                        renderEnergy();
+                        updateProgress();
+                    }
+                }
+            });
+
+            // Manejar 'change' en el input numérico para guardar el estado final
+             goalList.addEventListener('change', (e) => {
+                if (e.target.classList.contains('goal-progress-input')) {
+                    // Trigger 'input' logic on change as well, ensuring saveState runs after validation
+                    const inputEvent = new Event('input', { bubbles: true });
+                    e.target.dispatchEvent(inputEvent);
+                }
+            });
+
+
+            /* ------------------------------- */
+            /* --- 5. Lógica Pomodoro (FIXED)--- */
+            /* ------------------------------- */
+
+            function updateTimerDisplay() {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                pomodoroTimer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            function updatePomodoroControls() {
+                if (isPaused) {
+                    pomodoroStartBtn.style.display = 'inline-block';
+                    pomodoroPauseBtn.style.display = 'none';
+                    
+                    const timeIsFull = timeLeft === (currentMode === 'work' ? WORK_TIME : BREAK_TIME);
+                    pomodoroStartBtn.textContent = timeIsFull ? '▶ Iniciar' : '▶ Resumir';
+                } else {
+                    pomodoroStartBtn.style.display = 'none';
+                    pomodoroPauseBtn.style.display = 'inline-block';
+                }
+                saveState(); // Guardar el estado de pausa/resumen
+            }
+
+            function startTimer() {
+                if (!isPaused) return; // Ya está corriendo
+                isPaused = false;
+                
+                // Activar el overlay y actualizar el estado visual
+                focusOverlay.classList.add('active');
+                updatePomodoroStatusUI();
+                renderNeoPanel(currentMode === 'work' ? 'pomodoro_work' : 'pomodoro_break');
+                
+                // Iniciar el intervalo
+                pomodoroInterval = setInterval(pomodoroTick, 1000);
+                updatePomodoroControls();
+            }
+
+            function pauseTimer() {
+                if (isPaused) return; // Ya está pausado
+                isPaused = true;
+                
+                // Detener el intervalo
+                clearInterval(pomodoroInterval);
+                
+                // Actualizar el estado visual
+                updatePomodoroStatusUI();
+                renderNeoPanel('pomodoro_pause');
+                
+                updatePomodoroControls();
+            }
+
+            function resetTimer() {
+                pauseTimer();
+                isPaused = true;
+                currentMode = 'work';
+                timeLeft = WORK_TIME;
+                
+                updateTimerDisplay();
+                updatePomodoroStatusUI();
+                
+                focusOverlay.classList.remove('active');
+                renderNeoPanel('start');
+            }
+
+            function pomodoroTick() {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft < 0) {
+                    clearInterval(pomodoroInterval);
+                    
+                    // Transición a MODO DESCANSO
+                    if (currentMode === 'work') {
+                        currentMode = 'break';
+                        timeLeft = BREAK_TIME;
+                        
+                        state.pomodoro.sessionsToday++;
+                        state.energy = Math.min(MAX_ENERGY, state.energy + ENERGY_POMODORO);
+                        
+                        playCompletionSound();
+                        showNeoModal(motivationalQuotes.pomodoro_end_work, "Neo: ¡Descanso!");
+                        
+                    // Transición a MODO TRABAJO
+                    } else { // currentMode === 'break'
+                        currentMode = 'work';
+                        timeLeft = WORK_TIME;
+                        playCompletionSound();
+                        showNeoModal(motivationalQuotes.pomodoro_end_break, "Neo: ¡De Vuelta!");
+                    }
+                    
+                    // Resetear el estado de pausa/inicio para la nueva sesión
+                    isPaused = true; 
+                    
+                    saveState();
+                    renderPomodoro();
+                    renderEnergy();
+                    updateProgress();
+                    updateTimerDisplay();
+                    updatePomodoroStatusUI(); // Cambia el color y el texto del estado
+                    updatePomodoroControls(); // Actualiza los botones
+                }
+            }
+
+            // Eventos Pomodoro
+            pomodoroStartBtn.addEventListener('click', startTimer);
+            pomodoroPauseBtn.addEventListener('click', pauseTimer);
+            pomodoroResetBtn.addEventListener('click', resetTimer);
+
+
+            /* ------------------------------- */
+            /* --- 6. Audio y Alertas -------- */
+            /* ------------------------------- */
+            
+            function playCompletionSound() {
+                if (!audioCtx) {
+                    try {
+                        // Inicialización silenciosa si es la primera vez
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    } catch (e) {
+                        console.error("Web Audio API is not supported in this browser");
+                        return;
+                    }
+                }
+                
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.type = 'sine';
+                
+                // Sonido de doble 'beep' futurista
+                oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            }
+
+            // Alertas Inteligentes (Deadlines)
+            function checkDeadlines() {
+                const now = new Date();
+                now.setHours(0, 0, 0, 0);
+                const twoDaysFromNow = new Date(now);
+                twoDaysFromNow.setDate(now.getDate() + 2);
+
+                const upcomingTasks = state.tasks.filter(task => {
+                    if (task.completed || !task.date) return false;
+                    const taskDate = new Date(task.date + 'T00:00:00');
+                    // Comprobar que la fecha de la tarea esté en el rango [Hoy, Hoy + 2 días]
+                    return taskDate <= twoDaysFromNow && taskDate >= now;
+                });
+
+                if (upcomingTasks.length > 0) {
+                    const taskTitles = upcomingTasks.map(t => t.title).join(', ');
+                    showNeoModal(
+                        `⏰ ¡Te queda poco tiempo para estas tareas pendientes: ${taskTitles}!`,
+                        "🔔 Alerta de Plazo",
+                        'alert'
+                    );
+                }
+            }
+
+            // Iniciar la aplicación
+            init();
+        });
+    </script>
+
+</body>
+</html>
